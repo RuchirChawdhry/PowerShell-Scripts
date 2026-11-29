@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Retrieve Windows hardware sections through CIM/WMI.">
+  <meta name="description" content="Retrieve hardware and OS inventory across 21 categories.">
   <link rel="canonical" href="https://ruchirchawdhry.github.io/PowerShell-Scripts/scripts/get-hwinfo.html">
   <link rel="sitemap" type="application/xml" href="https://ruchirchawdhry.github.io/PowerShell-Scripts/sitemap.xml">
   <link rel="stylesheet" href="../styles.css">
@@ -18,9 +18,9 @@
     </header>
     <main id="content">
       <div class="crumb"><a href="../">← All scripts</a><span>/ HARDWARE</span></div>
-      <section class="detail-hero"><span class="eyebrow">HARDWARE / COMMAND REFERENCE</span><h1>Get-HWInfo</h1><p>Queries Windows for system, CPU, GPU, memory modules, disks, motherboard, BIOS, physical network adapters and display information.</p><a class="source-link" href="https://github.com/RuchirChawdhry/PowerShell-Scripts/blob/main/Get-HWInfo.ps1">View Get-HWInfo.ps1 on GitHub ↗</a></section>
+      <section class="detail-hero"><span class="eyebrow">HARDWARE / COMMAND REFERENCE</span><h1>Get-HWInfo</h1><p>Queries Windows for hardware and OS inventory across 21 categories.</p><a class="source-link" href="https://github.com/RuchirChawdhry/PowerShell-Scripts/blob/main/Get-HWInfo.ps1">View Get-HWInfo.ps1 on GitHub ↗</a></section>
       <article class="reference"><h2>Usage</h2><pre><code>(Get-HWInfo -Category CPU, RAM).CPU
-Get-HWInfo</code></pre><h2>Parameters</h2><dl class="parameters"><div><dt><code>-Category</code></dt><dd>Any subset of System, CPU, GPU, RAM, Disk, Board, BIOS, Network, Monitor; all by default.</dd></div></dl><h2>Returns</h2><p>An object whose properties are the requested named categories.</p><div class="note"><strong>Note</strong><p>Hardware fields are as reported by Windows; sensor-specific information needs a separate sensor provider.</p></div></article>
+Get-HWInfo</code></pre><h2>Parameters</h2><dl class="parameters"><div><dt><code>-Category</code></dt><dd>Any subset of System, CPU, GPU, RAM, Disk, Board, BIOS, Network, Monitor, Audio, Bluetooth, USB, StorageHealth, Battery, Printer, Camera, TPM, Virtualization, Firmware, Display, OS; all by default.</dd></div></dl><h2>Returns</h2><p>An object whose properties are the requested named categories.</p><div class="note"><strong>Note</strong><p>Audio endpoints, Bluetooth PnP devices, USB controllers/devices, storage health/reliability, battery telemetry, printers, cameras/imaging devices, TPM, virtualization, firmware/Secure Boot, active displays and OS metadata. Display reports active source resolution, refresh rate, scaling, effective DPI and HDR when available. Bluetooth reports present PnP devices, not connection state. Camera includes legacy imaging devices. Unsupported provider values may be empty or null.</p></div></article>
 
     </main>
     <footer><span>Windows 11 · PowerShell 7+ · Independent scripts</span><a href="https://github.com/RuchirChawdhry/PowerShell-Scripts">Source on GitHub ↗</a></footer>

@@ -110,6 +110,21 @@ Assert ($hardware.Monitor.Name -eq 'Demo Panel') 'Monitor name decoding failed'
 Remove-Item Function:Get-CimInstance
 Assert ([bool]((Get-HWInfo -Category CPU).CPU.Name)) 'Real processor inventory failed'
 
+$allHardware = Get-HWInfo
+$expectedCategories = @('System', 'CPU', 'GPU', 'RAM', 'Disk', 'Board', 'BIOS', 'Network', 'Monitor', 'Audio', 'Bluetooth', 'USB', 'StorageHealth', 'Battery', 'Printer', 'Camera', 'TPM', 'Virtualization', 'Firmware', 'Display', 'OS')
+Assert (@($allHardware.PSObject.Properties).Count -eq $expectedCategories.Count) 'Default hardware category count incorrect'
+foreach ($category in $expectedCategories) {
+    Assert ($allHardware.PSObject.Properties.Name -contains $category) "Missing hardware category: $category"
+}
+Assert ([bool]$allHardware.OS.BuildNumber) 'Real OS inventory failed'
+Assert ($null -ne $allHardware.Virtualization.HypervisorPresent) 'Hypervisor state missing'
+Assert ($null -ne $allHardware.USB.Controllers) 'USB controller inventory missing'
+foreach ($display in $allHardware.Display) {
+    Assert ($null -eq $display.Width -or $display.Width -gt 0) 'Invalid display width'
+    Assert ($null -eq $display.RefreshRateHz -or $display.RefreshRateHz -gt 0) 'Invalid display refresh rate'
+}
+
+
 $directory = Join-Path ([System.IO.Path]::GetTempPath()) ("powershell-scripts-" + [guid]::NewGuid())
 [void](New-Item -ItemType Directory -Path $directory)
 $path = Join-Path $PSScriptRoot 'qr-ci.png'

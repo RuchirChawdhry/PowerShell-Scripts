@@ -19,7 +19,7 @@ Get-QR 'Hello PowerShell' -Terminal -Window
 - [[Get-QR]] — Turn UTF-8 text into a PNG, a terminal QR, and a window preview.
 - [[Get-HWND]] — Find HWNDs by fuzzy process name, window title, or exact PID.
 - [[Get-ProcesID]] — Locate process IDs with the same fuzzy search as HWND lookup.
-- [[Get-HWInfo]] — Retrieve Windows hardware sections through CIM/WMI.
+- [[Get-HWInfo]] — Retrieve hardware and OS inventory across 21 categories.
 - [[Get-Screenshot]] — Capture an exact visible HWND rectangle as an opaque PNG.
 - [[Get-ScreenshotJumplist]] — Open an app's real taskbar Jump List and capture the popup.
 

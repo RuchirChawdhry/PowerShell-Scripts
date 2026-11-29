@@ -13,7 +13,7 @@ Small, direct utilities for **Windows 11 + PowerShell 7+**. Every `.ps1` script 
 | `Get-QR` | Text to a PNG, a terminal QR or a QR window | `Get-QR 'Hello' -Terminal -Window` |
 | `Get-HWND` | Find main-window handles by fuzzy app name, title or PID | `Get-HWND -Name npad` |
 | `Get-ProcesID` | Find process IDs by fuzzy app/process name or window title | `Get-ProcesID -Name chrome` |
-| `Get-HWInfo` | Hardware inventory grouped by system, CPU, GPU, RAM, disks, motherboard, BIOS, network and monitors | `(Get-HWInfo -Category CPU, RAM).CPU` |
+| `Get-HWInfo` | Hardware inventory across 21 categories | `(Get-HWInfo -Category CPU, RAM).CPU` |
 | `Get-Screenshot` | Screenshot the visible window from an HWND, PID or fuzzy name | `Get-Screenshot -Name notepad -Path .\notepad.png` |
 | `Get-ScreenshotJumplist` | Open an app's taskbar jump list and screenshot its visible contents | `Get-ScreenshotJumplist -Name notepad -Path .\jump.png` |
 
@@ -65,7 +65,7 @@ Bluetooth battery lookup uses inbox PnPUtil XML (`/enum-devices /connected /bus 
 
 Screenshots use `winapp ui screenshot --capture-screen`, capturing the visible window rectangle as an opaque PNG with no transparent padding. It includes visible overlays or covering windows. Jump-list capture uses WinApp to locate the taskbar button, right-click it, and capture the actual Shell popup by HWND—no fixed crop or pixel-difference scan. Both commands require an **unlocked, interactive Windows desktop**.
 
-`Get-HWInfo` returns an object with named hardware sections. Select individual sections with `-Category` (for example, `(Get-HWInfo -Category Disk).Disk`); all sections are included by default. Values come from Windows CIM/WMI, with no third-party hardware probe or sensor service.
+`Get-HWInfo` returns an object with named hardware sections. Select individual sections with `-Category` (for example, `(Get-HWInfo -Category Disk).Disk`); all sections are included by default. Values come from Windows CIM/WMI, inbox Storage cmdlets, registry and native display APIs, with no third-party hardware probe or sensor service. New categories: Audio endpoints, Bluetooth PnP devices, USB controllers/devices, storage health/reliability, battery telemetry, printers, cameras/imaging devices, TPM, virtualization, firmware/Secure Boot, active displays and OS metadata. Unsupported hardware or unavailable provider readings may be empty or null. Audio direction is inferred from endpoint IDs; Bluetooth PnP presence is not connection state. Camera includes legacy imaging devices such as scanners. Display reports active source resolution, target refresh, effective DPI from scale, and HDR state when the newer API supports it; the older API exposes Advanced Color without distinguishing HDR from wide color.
 
 ## Tests
 
