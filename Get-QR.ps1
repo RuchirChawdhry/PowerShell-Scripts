@@ -1332,101 +1332,6 @@ class QrCode {
 	}
 
 
-	# Returns a string of Braille characteres depicting this QR Code, with the specified number
-	# of border modules. The string always uses Unix newlines (\n), regardless of the platform.
-	# @param border the number of border modules to add, which must be non-negative
-	# @return a string representing this QR Code in Unicode Braille Characters
-	# @throws IllegalArgumentException if the quiet zone size is negative
-	[String] toBrailleString([int] $quietZone)
-	{
-		if($quietZone -lt 0){throw "quietZone (borderSize) must be equal or greater than 0"}
-
-		$output = ""
-
-		for ([int] $y = -$quietZone; $y -lt ($this.size + $quietZone); $y=$y+4)
-		{
-			for ([int] $x = -$quietZone; $x -lt ($this.size + $quietZone); $x=$x+2)
-			{
-				$BrailleChar=0x2800 #Empty Braille Char
-
-				# 4 First Dots Loop
-				for([int] $innerX = 0; $innerX -lt 2; $innerX++)
-				{
-					for ([int] $innerY = 0; $innerY -lt 3; $innerY++)
-					{
-						if ((($y+$innerY) -ge 0) -and (($y+$innerY) -lt $this.size) -and (($x+$innerX) -ge 0) -and (($x+$innerX) -lt $this.size))
-						{
-							# Write-Host "Coords xy : $($x+$innerX)-$($y+$innerY) -- $($this.getModule($x+$innerX, $y+$innerY)) -- $([Math]::Pow(2,$innerY+($innerX*3)))"
-							if($this.isInverted){
-								if(-not ($this.getModule($x+$innerX, $y+$innerY)))
-								{
-									# add dot
-									$BrailleChar += [Math]::Pow(2,$innerY+($innerX*3))
-								}
-							} else {
-								if(($this.getModule($x+$innerX, $y+$innerY)))
-								{
-									# add dot
-									$BrailleChar += [Math]::Pow(2,$innerY+($innerX*3))
-								}
-							}
-						} else {
-							# Write-Host "Coords xy : $($x+$innerX)-$($y+$innerY) -- FILLER -- $([Math]::Pow(2,$innerY+($innerX*3)))"
-							if (-not ((($y+$innerY) -ge ($this.size+$quietZone)) -or (($X+$innerX) -ge ($this.size+$quietZone))))
-							{
-								if($this.isInverted){
-									$BrailleChar += [Math]::Pow(2,$innerY+($innerX*3))
-								}
-							}
-						}
-					}
-				}
-
-				# 2 Last Dots Loop
-				$innerY = 3
-				for([int] $innerX = 0; $innerX -lt 2; $innerX++)
-				{
-					if ((($y+$innerY) -ge 0) -and (($y+$innerY) -lt $this.size) -and (($x+$innerX) -ge 0) -and (($x+$innerX) -lt $this.size))
-					{
-						# Write-Host "Coords xy : $($x+$innerX)-$($y+$innerY) -- $($this.getModule($x+$innerX, $y+$innerY)) -- $([Math]::Pow(2,6+$innerX))`n"
-						if($this.isInverted){
-							if(-not ($this.getModule($x+$innerX, $y+$innerY)))
-							{
-								# add dot
-								$BrailleChar += [Math]::Pow(2,6+$innerX)
-							}
-						} else {
-							if(($this.getModule($x+$innerX, $y+$innerY)))
-							{
-								# add dot
-								$BrailleChar += [Math]::Pow(2,6+$innerX)
-							}
-						}
-					} else {
-						# Write-Host "Coords xy : $($x+$innerX)-$($y+$innerY) -- FILLER -- $([Math]::Pow(2,6+$innerX))"
-						if (-not ((($y+$innerY) -ge ($this.size+$quietZone)) -or (($X+$innerX) -ge ($this.size+$quietZone))))
-						{
-							if($this.isInverted){
-								$BrailleChar += [Math]::Pow(2,6+$innerX)
-							}
-						}
-					}
-				}
-
-				$output += [char]([int]$BrailleChar)
-
-			}
-			$output += "`n"
-		}
-		# $output += "`n"
-
-		return $output
-	}
-	
-	[string] toBrailleString() {
-		return $this.toBrailleString($this.quietZone)
-	}
-
 	# [System.Drawing.Bitmap] toBitmap([int] $quietZone, [int] $scale)
 	# {
 	# 	$backgroundColor = [System.Drawing.Color]::FromName("Black")
@@ -2389,12 +2294,6 @@ function New-QrCode {
 		be put in a file to make a SVG version of the QRCode. The same result can be
 		obtained with the toSvgString() funtion of a QRCode object.
 	
-	.PARAMETER asBrailleString
-		Instead of a QRCode object, the output will be a Unicode string using Braille
-		characters for displaying the QRCode directly as a console output.
-		Note: The default spacing of most terminal applications can make it unreadable.
-		The same result can be obtained with the toSvgString() funtion of a QRCode object.
-	
 	.PARAMETER noMask
 		This noMask switch parameter generates an invalid QRCode and must only be used for
 		educational purpose.
@@ -2431,11 +2330,10 @@ function New-QrCode {
 		[switch] $asString,
 		[switch] $asWideString,
 		[switch] $asSvgString,
-  		[switch] $asBrailleString,
 		[switch] $noMask
 	)
 
-	if((([int]([bool]$asString)) + ([int]([bool]$asWideString))+ ([int]([bool]$asSvgString)) + ([int]([bool]$asBrailleString))) -gt 1){throw "asString, asWideString, asSvgString, and asBrailleString are mutually exclusive"}
+	if((([int]([bool]$asString)) + ([int]([bool]$asWideString))+ ([int]([bool]$asSvgString))) -gt 1){throw "asString, asWideString, and asSvgString are mutually exclusive"}
 	if($quietZone -lt -1){throw "quietZone (borderSize) must be equal or greater than zero"}
 
 	[Ecc] $ecl = New-Object 'Ecc' $minimumEcc
@@ -2490,11 +2388,6 @@ function New-QrCode {
 		return ($tmpQr.toSvgString())
 	}
 
- 	if($asBrailleString)
-	{
-		return ($tmpQr.toBrailleString())
-	}
- 	
 	return ($tmpQr)
 }
 
@@ -2551,10 +2444,16 @@ function New-QrSegment
 }
 
 function Get-QR {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Text')]
     param(
-        [Parameter(Mandatory, Position = 0, ValueFromPipeline)]
+        [Parameter(Mandatory, Position = 0, ValueFromPipeline, ParameterSetName = 'Text')]
         [string]$Text,
+
+        [Parameter(Mandatory, ParameterSetName = 'Wifi')]
+        [hashtable]$Wifi,
+
+        [Parameter(Mandatory, ParameterSetName = 'VCard')]
+        [hashtable]$VCard,
 
         [string]$Path = (Join-Path (Get-Location) 'qr.png'),
 
@@ -2562,61 +2461,120 @@ function Get-QR {
         [int]$Width = 400,
 
         [switch]$Terminal,
-        [switch]$Window
+        [switch]$Window,
+        [switch]$Copy,
+        [switch]$NoFile,
+        [switch]$AsMatrix
     )
 
     process {
-        $qr = New-QrCode -Text $Text -QuietZone 4
-        Add-Type -AssemblyName System.Drawing
-
-        $bitmap = [System.Drawing.Bitmap]::new($Width, $Width)
-        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-        $graphics.Clear([System.Drawing.Color]::White)
-        $modules = $qr.size + 8
-
-        for ($y = 0; $y -lt $qr.size; $y++) {
-            for ($x = 0; $x -lt $qr.size; $x++) {
-                if ($qr.getModule($x, $y)) {
-                    $left = [int][math]::Floor(($x + 4) * $Width / $modules)
-                    $top = [int][math]::Floor(($y + 4) * $Width / $modules)
-                    $right = [int][math]::Floor(($x + 5) * $Width / $modules)
-                    $bottom = [int][math]::Floor(($y + 5) * $Width / $modules)
-                    $graphics.FillRectangle([System.Drawing.Brushes]::Black, $left, $top, $right - $left, $bottom - $top)
+        $title = $Text
+        switch ($PSCmdlet.ParameterSetName) {
+            Wifi {
+                $escape = {
+                    param([string]$Value)
+                    $Value.Replace('\', '\\').Replace(';', '\;').Replace(',', '\,').Replace(':', '\:').Replace('"', '\"')
                 }
+                $auth = $Wifi.Authentication ?? 'WPA'
+                $ssid = & $escape $Wifi.SSID
+                $password = & $escape $Wifi.Password
+                $hidden = ([bool]$Wifi.Hidden).ToString().ToLowerInvariant()
+                $Text = "WIFI:T:$auth;S:$ssid;P:$password;H:$hidden;;"
+                $title = 'Wi-Fi'
+            }
+            VCard {
+                $escape = {
+                    param([string]$Value)
+                    $Value.Replace('\', '\\').Replace("$( [char]13 )$( [char]10 )", '\n').Replace([string][char]13, '\n').Replace([string][char]10, '\n').Replace(';', '\;').Replace(',', '\,')
+                }
+                $fullName = $VCard.FullName ?? ("$($VCard.GivenName) $($VCard.FamilyName)").Trim()
+                $lines = @(
+                    'BEGIN:VCARD'
+                    'VERSION:3.0'
+                    "N:$(& $escape $VCard.FamilyName);$(& $escape $VCard.GivenName);;;"
+                    "FN:$(& $escape $fullName)"
+                    foreach ($field in 'Phone', 'Email', 'Organization', 'Title', 'Url', 'Note') {
+                        $property = @{ Phone = 'TEL'; Email = 'EMAIL'; Organization = 'ORG'; Title = 'TITLE'; Url = 'URL'; Note = 'NOTE' }[$field]
+                        foreach ($value in $VCard[$field]) {
+                            if ($value) { "$($property):$(& $escape $value)" }
+                        }
+                    }
+                    'END:VCARD'
+                )
+                $Text = ($lines -join ([string][char]13 + [char]10)) + [char]13 + [char]10
+                $title = 'Contact'
             }
         }
 
-        $graphics.Dispose()
-        $Path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
-        $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
-        $bitmap.Dispose()
+        $qr = New-QrCode -Text $Text -QuietZone 4
+        $save = -not $NoFile -and (-not $AsMatrix -or $PSBoundParameters.ContainsKey('Path'))
 
         if ($Terminal) {
             Write-Host ($qr.toString())
         }
 
-        if ($Window) {
-            Write-Verbose 'Creating QR preview window'
-            Add-Type -AssemblyName System.Windows.Forms
-            $form = [System.Windows.Forms.Form]::new()
-            $form.Text = "QR: $Text"
-            $form.ClientSize = [System.Drawing.Size]::new($Width, $Width)
-            $form.FormBorderStyle = 'FixedDialog'
-            $form.MaximizeBox = $false
+        if ($save -or $Window -or $Copy) {
+            Add-Type -AssemblyName System.Drawing
+            $bitmap = [System.Drawing.Bitmap]::new($Width, $Width)
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.Clear([System.Drawing.Color]::White)
+            $modules = $qr.size + 8
 
-            $picture = [System.Windows.Forms.PictureBox]::new()
-            $picture.Dock = 'Fill'
-            $picture.SizeMode = 'Zoom'
-            $picture.Image = [System.Drawing.Bitmap]::new($Path)
-            $form.Controls.Add($picture)
+            for ($y = 0; $y -lt $qr.size; $y++) {
+                for ($x = 0; $x -lt $qr.size; $x++) {
+                    if ($qr.getModule($x, $y)) {
+                        $left = [int][math]::Floor(($x + 4) * $Width / $modules)
+                        $top = [int][math]::Floor(($y + 4) * $Width / $modules)
+                        $right = [int][math]::Floor(($x + 5) * $Width / $modules)
+                        $bottom = [int][math]::Floor(($y + 5) * $Width / $modules)
+                        $graphics.FillRectangle([System.Drawing.Brushes]::Black, $left, $top, $right - $left, $bottom - $top)
+                    }
+                }
+            }
+            $graphics.Dispose()
 
-            Write-Verbose "Displaying QR preview window: $($form.Text)"
-            [void]$form.ShowDialog()
-            Write-Verbose 'QR preview window closed'
-            $picture.Image.Dispose()
-            $form.Dispose()
+            if ($save) {
+                $Path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+                $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
+            }
+
+            if ($Window -or $Copy) {
+                Add-Type -AssemblyName System.Windows.Forms
+            }
+            if ($Copy) {
+                [System.Windows.Forms.Clipboard]::SetImage($bitmap)
+            }
+
+            if ($Window) {
+                $form = [System.Windows.Forms.Form]::new()
+                $form.Text = "QR: $title"
+                $form.ClientSize = [System.Drawing.Size]::new($Width, $Width)
+                $form.FormBorderStyle = 'FixedDialog'
+                $form.MaximizeBox = $false
+
+                $picture = [System.Windows.Forms.PictureBox]::new()
+                $picture.Dock = 'Fill'
+                $picture.SizeMode = 'Zoom'
+                $picture.Image = $bitmap
+                $form.Controls.Add($picture)
+
+                [void]$form.ShowDialog()
+                $form.Dispose()
+            }
+            $bitmap.Dispose()
         }
 
-        Get-Item -LiteralPath $Path
+        if ($AsMatrix) {
+            $matrix = for ($y = 0; $y -lt $qr.size; $y++) {
+                $row = [bool[]]::new($qr.size)
+                for ($x = 0; $x -lt $qr.size; $x++) {
+                    $row[$x] = $qr.getModule($x, $y)
+                }
+                ,$row
+            }
+            Write-Output -NoEnumerate $matrix
+        } elseif ($save) {
+            Get-Item -LiteralPath $Path
+        }
     }
 }

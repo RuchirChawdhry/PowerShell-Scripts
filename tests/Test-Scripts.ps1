@@ -126,7 +126,25 @@ $output = @(Get-QR -Text 'Terminal QR test' -Path (Join-Path $directory 'termina
 Assert (($output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] }).MessageData -match [char]0x2584) 'Terminal QR output missing'
 Assert ($output[-1].Name -eq 'terminal.png') 'Terminal QR did not return PNG'
 
+$noFilePath = Join-Path $directory 'no-file.png'
+$null = Get-QR 'No file' -NoFile -Terminal -Path $noFilePath
+Assert (-not (Test-Path $noFilePath)) 'NoFile wrote a PNG'
+$matrix = Get-QR 'Matrix test' -AsMatrix -NoFile -Path $noFilePath
+Assert ($matrix.Count -ge 21 -and $matrix[0].Count -eq $matrix.Count) 'QR matrix dimensions incorrect'
+Assert ($matrix[0][0] -is [bool] -and $matrix[0][0]) 'QR matrix must contain Boolean modules'
+Assert (-not (Test-Path $noFilePath)) 'Matrix output wrote a PNG'
+
+$null = Get-QR -Wifi @{ SSID = 'Test;WiFi'; Password = 'p:a,s'; Authentication = 'WPA' } -Path (Join-Path $PSScriptRoot 'qr-wifi.png')
+$null = Get-QR -VCard @{ GivenName = 'Ada'; FamilyName = 'Lovelace'; Email = 'ada@example.com' } -Path (Join-Path $PSScriptRoot 'qr-vcard.png')
+Assert (-not (Get-Command New-QrCode).Parameters.ContainsKey('AsBrailleString')) 'Braille output remains'
+
 Add-Type -AssemblyName System.Windows.Forms
+$null = Get-QR 'Clipboard QR' -Copy -NoFile -Path $noFilePath -Width 256
+$clipboard = [System.Windows.Forms.Clipboard]::GetImage()
+Assert ($clipboard.Width -eq 256 -and $clipboard.Height -eq 256) 'Clipboard image missing or incorrect'
+$clipboard.Dispose()
+Assert (-not (Test-Path $noFilePath)) 'Clipboard-only output wrote a PNG'
+
 $form = [System.Windows.Forms.Form]::new()
 $form.Text = 'Screenshot CI target'
 $form.StartPosition = 'Manual'

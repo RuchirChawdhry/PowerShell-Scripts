@@ -31,6 +31,7 @@ jobs:
         run: |
           python -m pip install zxing-cpp pillow
           python -c "import zxingcpp; from PIL import Image; assert zxingcpp.read_barcode(Image.open('tests/qr-ci.png')).text == 'AarPaar QR test'"
+          python -c "import zxingcpp; from PIL import Image; assert zxingcpp.read_barcode(Image.open('tests/qr-wifi.png')).bytes.decode() == r'WIFI:T:WPA;S:Test\;WiFi;P:p\:a\,s;H:false;;'; assert 'FN:Ada Lovelace' in zxingcpp.read_barcode(Image.open('tests/qr-vcard.png')).bytes.decode()"
       - name: Verify Wiki, Pages and sitemap
         shell: pwsh
         run: ./tests/Test-Docs.ps1

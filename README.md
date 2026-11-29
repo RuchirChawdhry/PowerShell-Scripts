@@ -47,9 +47,13 @@ Get-QR -Text 'https://github.com/RuchirChawdhry/PowerShell-Scripts' -Path .\repo
 Get-QR 'Hello from PowerShell' -Terminal
 Get-QR 'Scan me' -Window
 Get-QR 'Both displays at once' -Terminal -Window -Width 400
+Get-QR 'Copy me' -Copy -NoFile
+Get-QR 'Raw modules' -AsMatrix
+Get-QR -Wifi @{ SSID = 'MyNetwork'; Password = 'example'; Authentication = 'WPA' } -Terminal -NoFile
+Get-QR -VCard @{ GivenName = 'Ada'; FamilyName = 'Lovelace'; Email = 'ada@example.com' } -Copy -NoFile
 ```
 
-`Get-QR` always saves an opaque PNG and returns its file object. `-Terminal` prints a scannable QR with ANSI half-block glyphs; `-Window` opens a modal Windows Forms preview (close it to return to the console). Both switches can be combined. The embedded PowerShell encoder is based on [Gregoire L. Duval's MIT-licensed implementation](https://github.com/GregoireLD/Powershell-QrCodeGenerator) with its license retained in the script.
+`Get-QR` saves an opaque PNG and returns its file object by default. `-NoFile` suppresses file creation, `-Copy` copies the image to the Windows clipboard (STA session), and `-AsMatrix` returns a Boolean row matrix without the quiet zone (no file unless `-Path` is specified). `-Wifi` and `-VCard` accept hashtables. `-Terminal` prints a scannable QR with ANSI half-block glyphs; `-Window` opens a modal Windows Forms preview (close it to return to the console). Both switches can be combined. The embedded PowerShell encoder is based on [Gregoire L. Duval's MIT-licensed implementation](https://github.com/GregoireLD/Powershell-QrCodeGenerator) with its license retained in the script.
 
 Install Microsoft's WinApp CLI once for screenshots:
 
