@@ -3,21 +3,22 @@ function Get-BluetoothBattery {
         [string]$Name = '*'
     )
 
-    $key = '{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2'
+    [xml]$devices = (pnputil /enum-devices /connected /bus BTHENUM /properties /format xml) -join "`n"
+    $key = '{104ea319-6ee2-4701-bd47-8ddbf425bbe5}[2]'
 
-    Get-PnpDevice -PresentOnly |
-        Where-Object { $_.InstanceId -match '^BTH' -and $_.FriendlyName -like "*$($Name.Trim('*'))*" } |
-        ForEach-Object {
-            $device = $_
-            Get-PnpDeviceProperty -InstanceId $device.InstanceId -KeyName $key -ErrorAction Ignore |
-                Where-Object Type -ne Empty |
-                ForEach-Object {
-                    [pscustomobject]@{
-                        Name           = $device.FriendlyName -replace ' (Hands-Free( AG| HF)?|Handsfree( AG)?|Avrcp Transport|Stereo)$', ''
-                        BatteryPercent = [int]$_.Data
-                        InstanceId     = $device.InstanceId
-                    }
-                }
-        } |
-        Sort-Object Name, BatteryPercent -Unique
+    $results = foreach ($device in $devices.PnpUtil.Device) {
+        $battery = $device.SelectSingleNode(".//Property[@Key='$key']/Value")
+        if ($null -eq $battery) { continue }
+
+        $friendly = $device.SelectSingleNode(".//Property[@Key='DEVPKEY_Device_FriendlyName']/Value")
+        $displayName = if ($friendly) { $friendly.InnerText } else { $device.DeviceDescription }
+        if ($displayName -notlike "*$($Name.Trim('*'))*") { continue }
+
+        [pscustomobject]@{
+            Name           = $displayName -replace ' (Hands-Free( AG| HF)?|Handsfree( AG)?|Avrcp Transport|Stereo)$', ''
+            BatteryPercent = [int]$battery.InnerText
+            InstanceId     = $device.InstanceId
+        }
+    }
+    $results | Sort-Object Name, BatteryPercent -Unique
 }

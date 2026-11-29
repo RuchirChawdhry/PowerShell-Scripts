@@ -40,31 +40,32 @@ Assert ((Get-HWND -Name 'notepad').Count -eq 2) 'Window-name lookup failed'
 Assert ((Get-HWND -ProcessId 42) -eq [IntPtr]12345) 'Window PID lookup failed'
 Remove-Item Function:Get-Process
 
-function Get-PnpDevice {
-    param([switch]$PresentOnly)
-    @(
-        [pscustomobject]@{ InstanceId = 'BTHENUM\A'; FriendlyName = 'Demo Headset Hands-Free AG' },
-        [pscustomobject]@{ InstanceId = 'BTHLE\B'; FriendlyName = 'Other Headset' },
-        [pscustomobject]@{ InstanceId = 'USB\C'; FriendlyName = 'USB Device' }
-    )
-}
-
-function Get-PnpDeviceProperty {
-    [CmdletBinding()]
-    param([string]$InstanceId, [string]$KeyName)
-    switch ($InstanceId) {
-        'BTHENUM\A' { [pscustomobject]@{ Type = 'Byte'; Data = 78 } }
-        'BTHLE\B'  { [pscustomobject]@{ Type = 'Empty'; Data = $null } }
-    }
+function pnputil {
+    Assert (($args -join ' ') -eq '/enum-devices /connected /bus BTHENUM /properties /format xml') 'Unexpected PnPUtil arguments'
+    @'
+<?xml version="1.0" encoding="utf-8"?>
+<PnpUtil Version="10.0.26200">
+  <Device InstanceId="BTHENUM\A">
+    <DeviceDescription>Demo Headset Hands-Free AG</DeviceDescription>
+    <Properties>
+      <Property Key="DEVPKEY_Device_FriendlyName" Type="STRING"><Value>Demo Headset Hands-Free AG</Value></Property>
+      <Property Key="{104ea319-6ee2-4701-bd47-8ddbf425bbe5}[2]" Type="BYTE"><Value>0x4e</Value></Property>
+    </Properties>
+  </Device>
+  <Device InstanceId="BTHENUM\B"><DeviceDescription>Other Headset</DeviceDescription></Device>
+  <Device InstanceId="BTHENUM\C"><DeviceDescription>Second Headset</DeviceDescription><Properties><Property Key="{104ea319-6ee2-4701-bd47-8ddbf425bbe5}[2]" Type="BYTE"><Value>0x64</Value></Property></Properties></Device>
+</PnpUtil>
+'@
 }
 
 $bluetooth = @(Get-BluetoothBattery)
-Assert ($bluetooth.Count -eq 1) 'Bluetooth devices without a level must be omitted'
+Assert ($bluetooth.Count -eq 2) 'Bluetooth devices without a level must be omitted'
 Assert ($bluetooth[0].Name -eq 'Demo Headset') 'Bluetooth display name not normalized'
-Assert ($bluetooth[0].BatteryPercent -eq 78) 'Bluetooth battery percentage incorrect'
+Assert ($bluetooth[0].BatteryPercent -eq 78) 'Hex Bluetooth battery percentage incorrect'
+Assert ($bluetooth[1].BatteryPercent -eq 100) 'Bluetooth description fallback failed'
 Assert ((@(Get-BluetoothBattery -Name 'Other')).Count -eq 0) 'Bluetooth name filter failed'
-Remove-Item Function:Get-PnpDevice
-Remove-Item Function:Get-PnpDeviceProperty
+Assert ((@(Get-BluetoothBattery -Name 'Demo')).Count -eq 1) 'Bluetooth name filter failed'
+Remove-Item Function:pnputil
 
 function Get-CimInstance {
     param(

@@ -57,7 +57,7 @@ Install Microsoft's WinApp CLI once for screenshots:
 winget install Microsoft.winappcli --source winget
 ```
 
-The Bluetooth percentage is populated only if Windows received a battery report for that accessory. `Get-BatteryInfo` returns no rows on machines without a Windows-reported battery.
+Bluetooth battery lookup uses inbox PnPUtil XML (`/enum-devices /connected /bus BTHENUM /properties /format xml`) on Windows builds supporting this format (verified on build 26200). This targets classic Bluetooth device nodes, not all BLE peripherals. The Bluetooth percentage is populated only if Windows received a battery report for that accessory. `Get-BatteryInfo` returns no rows on machines without a Windows-reported battery.
 
 Screenshots use `winapp ui screenshot --capture-screen`, capturing the visible window rectangle as an opaque PNG with no transparent padding. It includes visible overlays or covering windows. Jump-list capture uses WinApp to locate the taskbar button, right-click it, and capture the actual Shell popup by HWND—no fixed crop or pixel-difference scan. Both commands require an **unlocked, interactive Windows desktop**.
 
