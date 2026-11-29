@@ -126,6 +126,14 @@ $output = @(Get-QR -Text 'Terminal QR test' -Path (Join-Path $directory 'termina
 Assert (($output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] }).MessageData -match [char]0x2584) 'Terminal QR output missing'
 Assert ($output[-1].Name -eq 'terminal.png') 'Terminal QR did not return PNG'
 
+$minimum = Get-QR 'Minimum image width' -Width 250 -Path (Join-Path $directory 'minimum.png')
+$minimumImage = [System.Drawing.Bitmap]::new($minimum.FullName)
+Assert ($minimumImage.Width -eq 250 -and $minimumImage.Height -eq 250) 'Minimum image width incorrect'
+$minimumImage.Dispose()
+$rejected = $false
+try { Get-QR 'Too small' -Width 249 -NoFile -ErrorAction Stop } catch [System.Management.Automation.ParameterBindingException] { $rejected = $true }
+Assert $rejected 'QR width below 250 was accepted'
+
 $noFilePath = Join-Path $directory 'no-file.png'
 $null = Get-QR 'No file' -NoFile -Terminal -Path $noFilePath
 Assert (-not (Test-Path $noFilePath)) 'NoFile wrote a PNG'

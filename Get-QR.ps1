@@ -2457,7 +2457,7 @@ function Get-QR {
 
         [string]$Path = (Join-Path (Get-Location) 'qr.png'),
 
-        [ValidateRange(50, 2000)]
+        [ValidateRange(250, 2000)]
         [int]$Width = 400,
 
         [switch]$Terminal,

@@ -15,7 +15,7 @@ Get-QR 'Hello world' -Terminal -Window -Path .\hello.png -Width 400
 - `-Wifi`: Hashtable with SSID, Password, Authentication (WPA, WEP or nopass; defaults to WPA), and optional Hidden (Boolean).
 - `-VCard`: Hashtable with FullName or GivenName and FamilyName; optional Phone, Email, Organization, Title, Url and Note.
 - `-Path`: PNG output path; defaults to qr.png in the working directory.
-- `-Width`: Square image size in pixels; defaults to 400.
+- `-Width`: Square image size in pixels, 250–2000; defaults to 400.
 - `-Terminal`: Print ANSI-colored half-block QR glyphs in the console.
 - `-Window`: Open a Windows Forms QR preview and wait until it is closed.
 - `-Copy`: Copy the QR image to the clipboard in an STA Windows session.
